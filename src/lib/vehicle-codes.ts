@@ -131,3 +131,20 @@ export function extractInitialRegistration(vehicle: VehicleV2Dto): string | unde
   const [, day, month, year] = match;
   return `${year}-${month}-${day}T00:00:00.000Z`;
 }
+
+export interface VehicleSummaryItem {
+  label: string;
+  value: string;
+}
+
+// Engine / gearbox / vehicle date shown above the groups tree — labels come
+// straight from YQ, already localized via Accept-Language.
+export function getVehicleSummary(vehicle: VehicleV2Dto | null | undefined): VehicleSummaryItem[] {
+  if (!vehicle) return [];
+  const attrs = vehicle.attributes ?? [];
+  return [ENGINE_ATTR_CODES, TRANSMISSION_ATTR_CODES, DATE_ATTR_CODES].flatMap((codes) => {
+    const attr = attrs.find((a) => codes.includes(a.code.toLowerCase()));
+    const value = attr?.values?.[0];
+    return attr && value ? [{ label: attr.label, value }] : [];
+  });
+}

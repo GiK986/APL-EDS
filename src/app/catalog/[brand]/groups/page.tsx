@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { getGroups, getNavigationTree, getVehicleInfo, getLang } from '@/actions/yq';
 import { GroupsTree } from '@/components/groups-tree';
 import type { BreadcrumbSegment } from '@/components/catalog/breadcrumb';
-import { getHighlightCodes } from '@/lib/vehicle-codes';
+import { getHighlightCodes, getVehicleSummary } from '@/lib/vehicle-codes';
 import { t } from '@/lib/i18n';
 import type { Lang } from '@/lib/i18n';
 
@@ -33,9 +33,9 @@ export default async function GroupsPage({ params, searchParams }: PageProps) {
     view === 'categories' ? await getNavigationTree(navToken!) : await getGroups(token!);
   if (treeRes.error || !treeRes.data) return notFound();
 
-  const matchCodes = vehicleInfoToken
-    ? getHighlightCodes((await getVehicleInfo(vehicleInfoToken)).data)
-    : [];
+  const vehicle = vehicleInfoToken ? (await getVehicleInfo(vehicleInfoToken)).data : null;
+  const matchCodes = getHighlightCodes(vehicle);
+  const vehicleSummary = getVehicleSummary(vehicle);
 
   const brandLabel = decodeURIComponent(brand)
     .split('-')
@@ -79,6 +79,7 @@ export default async function GroupsPage({ params, searchParams }: PageProps) {
         breadcrumbSegments={breadcrumbSegments}
         lang={lang}
         matchCodes={matchCodes}
+        vehicleSummary={vehicleSummary}
       />
     </div>
   );

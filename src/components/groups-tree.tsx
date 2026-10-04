@@ -10,6 +10,7 @@ import { highlightCodes } from '@/components/highlight-codes';
 import { t, type Lang } from '@/lib/i18n';
 import { getUnits } from '@/actions/yq';
 import { Breadcrumb, type BreadcrumbSegment } from '@/components/catalog/breadcrumb';
+import type { VehicleSummaryItem } from '@/lib/vehicle-codes';
 import type { GroupNodeV2Dto, UnitShortV2Dto } from '@/types/yq';
 
 type TreeView = 'groups' | 'categories';
@@ -55,6 +56,7 @@ interface GroupsTreeProps {
   breadcrumbSegments: BreadcrumbSegment[];
   lang: Lang;
   matchCodes?: string[];
+  vehicleSummary?: VehicleSummaryItem[];
 }
 
 function buildViewHref(
@@ -97,6 +99,7 @@ export function GroupsTree({
   breadcrumbSegments,
   lang,
   matchCodes,
+  vehicleSummary = [],
 }: GroupsTreeProps) {
   const [query, setQuery] = useState('');
   const searchInputId = useId();
@@ -210,7 +213,7 @@ export function GroupsTree({
             <div />
           )}
 
-          <div className="relative w-80">
+          <div className="relative w-80 shrink-0">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               id={searchInputId}
@@ -232,6 +235,17 @@ export function GroupsTree({
               </button>
             )}
           </div>
+
+          {vehicleSummary.length > 0 && (
+            <p className="min-w-0 truncate text-sm text-muted-foreground">
+              {vehicleSummary.map((item, i) => (
+                <span key={item.label}>
+                  {i > 0 && <span className="mx-2">|</span>}
+                  {item.label}: <span className="font-medium text-foreground">{item.value}</span>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
 
         <div className="flex h-[calc(100vh-12rem)] overflow-hidden rounded-xl border border-border bg-card">
