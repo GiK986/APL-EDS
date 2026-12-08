@@ -696,6 +696,21 @@ function PartRow({
     openOeAftermarket(part.partNumber);
   }
 
+  // The second click of a double-click would otherwise toggle the selection back off.
+  function handleRowClick(e: React.MouseEvent) {
+    if (e.detail > 1) return;
+    onClick();
+  }
+
+  // Skipped on the part-number cell: double-clicking there is how users select
+  // the number to copy it inside TM1, where the copy button is hidden.
+  function handleRowDoubleClick(e: React.MouseEvent) {
+    if (!isTm1Embedded || !part.partNumber) return;
+    if ((e.target as HTMLElement).closest('[data-part-number-cell]')) return;
+    window.getSelection()?.removeAllRanges();
+    openOeAftermarket(part.partNumber);
+  }
+
   function handleInquire(e: React.MouseEvent) {
     e.stopPropagation();
     setInquiryOpen(true);
@@ -707,7 +722,9 @@ function PartRow({
         ref={(el) => registerRowRef(part.areaCode, el)}
         onMouseEnter={() => part.areaCode && onHover(part.areaCode)}
         onMouseLeave={() => onHover(null)}
-        onClick={onClick}
+        onClick={handleRowClick}
+        onDoubleClick={handleRowDoubleClick}
+        title={isTm1Embedded && part.partNumber ? t('rowDoubleClickHint', lang) : undefined}
         className={cn(
           'cursor-pointer transition-colors',
           part.matched && 'bg-primary/5',
@@ -715,7 +732,7 @@ function PartRow({
         )}
       >
         <td className="px-3 py-2 text-center text-sm text-muted-foreground">{part.areaCode}</td>
-        <td className="px-3 py-2 font-mono text-sm font-medium">
+        <td data-part-number-cell className="px-3 py-2 font-mono text-sm font-medium">
           <span className="inline-flex items-center gap-1.5">
             {part.partNumberFormatted ?? part.partNumber}
             {part.partNumber && !isTm1Embedded && (
