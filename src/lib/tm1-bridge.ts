@@ -34,16 +34,18 @@ export function useIsTm1Embedded(): boolean {
 //
 // searchFilter: 66 = SearchFilters.OeReference | TradeReference_KARTREF — required,
 // otherwise openArticleList falls back to a plain text search that can match the
-// wrong article. useNewModal only takes effect if the TM1 tenant has the
-// useShowNewArticleList feature flag on; if it's off, TM1 falls back to the old
-// floating "(1)" modal on its own.
+// wrong article.
+//
+// sourceId: TM1 overwrites any useNewModal we send with a modal type derived
+// from the top-level sourceId (module 791071). Without one it picks "Morpheus",
+// which renders an empty modal; "TMNOVA" maps to AppModal, which works.
 export function openOeAftermarket(oeNumber: string): void {
   window.parent.postMessage(
     JSON.stringify({
+      sourceId: 'TMNOVA',
       openArticleList: {
         direct: { query: oeNumber, searchFilter: 66 },
         inModal: true,
-        useNewModal: true,
       },
     }),
     TM1_ORIGIN
